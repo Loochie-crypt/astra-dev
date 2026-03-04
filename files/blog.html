@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="David — Engineering Log. Notes, edge cases, and things I had to figure out the hard way." />
+  <title>Engineering Log · David</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+        /* ============================================================
+           SCROLL ANIMATIONS
+           ============================================================ */
+        .scroll-animate {
+          opacity: 0;
+          transform: translateY(40px);
+          transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+          will-change: opacity, transform;
+        }
+        .scroll-animate.visible {
+          opacity: 1;
+          transform: none;
+        }
+    :root {
+      --bg:         #0d0d0b;
+      --bg-2:       #121210;
+      --bg-card:    #161614;
+      --bg-card-2:  #1c1c19;
+      --text:       #e8e6de;
+      --muted:      #7a7870;
+      --subtle:     #3a3a35;
+      --border:     #252520;
+      --border-2:   #2e2e28;
+      --accent:     #d4f060;
+      --accent-2:   #a8cc38;
+      --accent-dim: rgba(212,240,96,0.12);
+      --accent-glow:rgba(212,240,96,0.06);
+      --tag-bg:     #1a1a17;
+      --tag-text:   #9a9890;
+      --red:        #ff6b5b;
+      --blue:       #6bb5ff;
+      --mono:       'JetBrains Mono', monospace;
+      --serif:      'DM Serif Display', serif;
+      --sans:       'DM Sans', sans-serif;
+      --r:          4px;
+      --r-lg:       8px;
+      --max:        960px;
+      --prose:      660px;
+    }
+    [data-theme="light"] {
+      --bg:         #f5f4ee;
+      --bg-2:       #eeede6;
+      --bg-card:    #ffffff;
+      --bg-card-2:  #f0efe8;
+      --text:       #1a1a16;
+      --muted:      #6a6a62;
+      --subtle:     #c8c7bf;
+      --border:     #dddcd4;
+      --border-2:   #d0cfc7;
+      --accent:     #5a7a00;
+      --accent-2:   #4a6600;
+      --accent-dim: rgba(90,122,0,0.08);
+      --accent-glow:rgba(90,122,0,0.04);
+      --tag-bg:     #eae9e1;
+      --tag-text:   #5a5a52;
+      --red:        #c0392b;
+      --blue:       #2563eb;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+      transition: background .25s, color .25s;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+    pre {
+      background: var(--bg-card-2); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 18px 20px;
+      overflow-x: auto; margin: 20px 0;
+    }
+    pre code { background: none; border: none; padding: 0; font-size: 12.5px; color: var(--text); }
+
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+    /* NAV */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,13,11,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background .25s;
+    }
+    [data-theme="light"] header { background: rgba(245,244,238,0.88); }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: var(--max); margin: 0 auto; padding: 0 28px;
+      height: 58px;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-weight: 700; font-size: 13px;
+      color: var(--text); display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo .dot { color: var(--accent); font-size: 20px; line-height: 0; }
+    nav { display: flex; align-items: center; gap: 6px; }
+    nav a {
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+      letter-spacing: .06em; text-transform: lowercase; transition: color .15s;
+      padding: 6px 10px; border-radius: var(--r);
+    }
+    nav a:hover { color: var(--text); text-decoration: none; background: var(--accent-dim); }
+    nav a.active { color: var(--accent); }
+    #theme-toggle {
+      background: none; border: 1px solid var(--border-2); border-radius: var(--r);
+      cursor: pointer; padding: 5px 10px; font-family: var(--mono);
+      font-size: 10.5px; color: var(--muted); transition: all .15s; line-height: 1;
+      margin-left: 8px;
+    }
+    #theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* PAGE HERO */
+    .page-hero { padding: 80px 0 60px; border-bottom: 1px solid var(--border); }
+    .page-eyebrow {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .page-eyebrow::after { content: ''; width: 32px; height: 1px; background: var(--accent); opacity: .4; }
+    .page-title {
+      font-family: var(--serif); font-size: clamp(36px, 6vw, 60px);
+      font-weight: 400; color: var(--text); line-height: 1.1; margin-bottom: 16px;
+    }
+    .page-title em { font-style: italic; color: var(--accent); }
+    .page-desc { font-size: 15px; color: var(--muted); max-width: 520px; font-weight: 300; line-height: 1.7; }
+
+    /* LAYOUT */
+    .blog-layout {
+      display: grid; grid-template-columns: 1fr 280px;
+      gap: 56px; padding: 52px 0;
+    }
+
+    /* TAGS SIDEBAR */
+    .sidebar-block { margin-bottom: 32px; }
+    .sidebar-title {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag-pill {
+      font-family: var(--mono); font-size: 10px; background: var(--tag-bg);
+      color: var(--tag-text); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 12px; cursor: pointer; transition: all .15s;
+    }
+    .tag-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .archive-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .archive-list li a {
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+      display: flex; justify-content: space-between; gap: 12px; transition: color .15s;
+    }
+    .archive-list li a:hover { color: var(--accent); text-decoration: none; }
+    .archive-list li a span { color: var(--subtle); }
+
+    /* ENTRIES */
+    .entry-list { display: flex; flex-direction: column; gap: 40px; }
+    .entry-card {
+      border-bottom: 1px solid var(--border); padding-bottom: 40px;
+    }
+    .entry-card:last-child { border-bottom: none; }
+    .entry-meta {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .entry-date {
+      font-family: var(--mono); font-size: 10.5px; background: var(--tag-bg);
+      border: 1px solid var(--border); border-radius: 3px; padding: 2px 9px;
+      color: var(--muted); display: inline-block;
+    }
+    .entry-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .entry-tags .tag {
+      font-family: var(--mono); font-size: 9.5px; background: var(--tag-bg);
+      color: var(--tag-text); border: 1px solid var(--border); border-radius: 3px; padding: 2px 7px;
+    }
+    .entry-title {
+      font-family: var(--serif); font-size: 22px; color: var(--text);
+      line-height: 1.25; margin-bottom: 12px; font-weight: 400;
+    }
+    .entry-body { font-size: 14.5px; color: var(--muted); line-height: 1.8; font-weight: 300; }
+    .entry-body p + p { margin-top: 12px; }
+    .entry-body .highlight {
+      background: var(--accent-dim); border-left: 3px solid var(--accent);
+      border-radius: 0 var(--r) var(--r) 0;
+      padding: 12px 16px; margin: 16px 0; font-size: 13.5px; color: var(--text); line-height: 1.6;
+    }
+    .entry-body .warn {
+      background: rgba(255,107,91,0.06); border-left: 3px solid var(--red);
+      border-radius: 0 var(--r) var(--r) 0;
+      padding: 12px 16px; margin: 16px 0; font-size: 13.5px; color: var(--text); line-height: 1.6;
+    }
+    .entry-footer { margin-top: 16px; }
+    .read-more {
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+      letter-spacing: .06em; transition: opacity .15s;
+    }
+    .read-more:hover { opacity: .7; text-decoration: none; }
+
+    /* PINNED NOTE */
+    .pinned-note {
+      background: var(--bg-card); border: 1px solid var(--border-2);
+      border-top: 3px solid var(--accent); border-radius: var(--r-lg);
+      padding: 20px 24px; margin-bottom: 40px;
+    }
+    .pinned-note-label {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+    }
+    .pinned-note p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+    /* FOOTER */
+    footer { padding: 28px 0; border-top: 1px solid var(--border); }
+    .footer-inner {
+      max-width: var(--max); margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer p { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+    .footer-nav { display: flex; gap: 16px; }
+    .footer-nav a { font-family: var(--mono); font-size: 10.5px; color: var(--muted); transition: color .15s; }
+    .footer-nav a:hover { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .blog-layout { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+    }
+    @media (max-width: 520px) {
+      nav a:not(.active):not(:last-of-type) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo" style="text-decoration:none;">
+      David<span class="dot">·</span>
+    </a>
+    <nav>
+      <a href="index.html#about">about</a>
+      <a href="index.html#stack">stack</a>
+      <a href="projects.html">projects</a>
+      <a href="blog.html" class="active">log</a>
+      <a href="index.html#contact">contact</a>
+      <button id="theme-toggle" aria-label="Toggle theme">light</button>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="container scroll-animate">
+    <p class="page-eyebrow">engineering log</p>
+    <h1 class="page-title">Notes from<br><em>the Trenches</em></h1>
+    <p class="page-desc">Edge cases, lessons learned, and things I had to figure out the hard way. Deliberately unpolished. Sometimes useful.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="blog-layout">
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+      <div class="pinned-note scroll-animate">
+        <div class="pinned-note-label">📌 pinned</div>
+        <p><strong>recurring theme:</strong> 80% of "complicated" infrastructure problems are just DNS, routing, or MTU.
+        I keep returning to fundamentals every single time. The other 20% is also DNS. It is always DNS.</p>
+      </div>
+
+      <div class="entry-list">
+
+        <div class="entry-card scroll-animate">
+          <div class="entry-meta">
+            <span class="entry-date">2026-02-10</span>
+            <div class="entry-tags">
+              <span class="tag">cloudflare</span>
+              <span class="tag">dns</span>
+              <span class="tag">debugging</span>
+            </div>
+          </div>
+          <h2 class="entry-title">4 Hours Chasing a Cloudflare 1014 Error (It Was CNAME Flattening)</h2>
+          <div class="entry-body">
+            <p>Spent 4 hours chasing a Cloudflare 1014 error this week. Turned out to be CNAME flattening plus
+            a wildcard misconfiguration — a duo that pairs well with mild despair and cold coffee.</p>
+            <p>The error itself isn't well-documented for this specific case. Most Cloudflare docs point you toward
+            SSL/TLS issues, which is a red herring. The actual problem was that Cloudflare was flattening my CNAME
+            at the root zone, and the target wasn't expecting that format.</p>
+            <div class="highlight">
+              <strong>Fix checklist I built from this:</strong> proxied vs DNS-only status · SSL/TLS mode (make sure it matches origin expectations) · always test with <code>dig +trace</code> before assuming CF is at fault.
+            </div>
+            <p>4 hours → 3-line checklist. That's the job, apparently.</p>
+          </div>
+        </div>
+
+        <div class="entry-card scroll-animate">
+          <div class="entry-meta">
+            <span class="entry-date">2026-01-28</span>
+            <div class="entry-tags">
+              <span class="tag">wireguard</span>
+              <span class="tag">cgnat</span>
+              <span class="tag">networking</span>
+            </div>
+          </div>
+          <h2 class="entry-title">Starlink CGNAT Broke My WireGuard Setup. Here's How I Fixed It.</h2>
+          <div class="entry-body">
+            <p>The situation: Starlink puts you behind CGNAT, which means no inbound connections. WireGuard peers
+            need to be able to reach each other — which normally means at least one side needs a public IP.
+            Fun problem.</p>
+            <p>The fix is to run WireGuard on a cheap VPS with a real public IP, set up persistent keepalives
+            on all peers, and route traffic through the VPS. Sounds simple. The execution involved learning about
+            <code>fwmark</code> and routing tables the hard way.</p>
+            <div class="warn">
+              Heads up: if you add <code>fwmark</code> to your WireGuard config without also setting up the correct routing table rules, you will route <em>all</em> traffic through the tunnel and lock yourself out of the VPS. I know this because I did it. The VPS console saved me.
+            </div>
+            <p>Wouldn't recommend the discovery method, but I'm glad I understand it now. The knowledge was purchased at full price.</p>
+          </div>
+        </div>
+
+        <div class="entry-card scroll-animate">
+          <div class="entry-meta">
+            <span class="entry-date">2026-01-12</span>
+            <div class="entry-tags">
+              <span class="tag">wordpress</span>
+              <span class="tag">static</span>
+              <span class="tag">cloudflare</span>
+            </div>
+          </div>
+          <h2 class="entry-title">Migrating a WordPress Site to Static HTML: What Actually Works</h2>
+          <div class="entry-body">
+            <p>Client came to me with a WordPress site costing $25/month on shared hosting. Pages loaded in 4+ seconds.
+            It was a brochure site — no forms, no logins, no e-commerce. Just static content with an expensive hosting bill.</p>
+            <p>Used <code>httrack</code> to crawl and download the full rendered site, then cleaned up the absolute paths,
+            set up URL redirects for old WordPress paths (like <code>/wp-content/uploads/...</code>), and deployed to Cloudflare Pages.</p>
+            <div class="highlight">
+              Result: $0/month hosting (Pages free tier), sub-1s load times globally, and zero PHP executing anywhere near a database. This is what winning looks like.
+            </div>
+            <p>The only gotcha: <code>httrack</code> sometimes generates slightly broken paths for assets in subdirectories.
+            Budget 2-3 hours for cleanup. Worth it every time.</p>
+          </div>
+        </div>
+
+        <div class="entry-card scroll-animate">
+          <div class="entry-meta">
+            <span class="entry-date">2025-12-05</span>
+            <div class="entry-tags">
+              <span class="tag">bash</span>
+              <span class="tag">ansible</span>
+              <span class="tag">lessons</span>
+            </div>
+          </div>
+          <h2 class="entry-title">I Over-Engineered a Backup Script. A 10-Line Bash Script Won.</h2>
+          <div class="entry-body">
+            <p>Spent two days building an Ansible + Python backup solution with environment detection, retries,
+            log rotation, and what I can only describe as an embarrassing number of abstractions.
+            It was going to be reusable and configurable and elegant.</p>
+            <p>Then I remembered that I only have one server that actually needs backups. And that <code>rsync</code> exists.
+            And that a cron job running a 10-line bash script with a Telegram notification on failure is
+            completely sufficient for every use case I actually have.</p>
+            <div class="warn">
+              The over-engineered version lives in a git branch now, haunting me. Ship simple first. I know this. I forget this. I will learn this again.
+            </div>
+          </div>
+        </div>
+
+        <div class="entry-card scroll-animate">
+          <div class="entry-meta">
+            <span class="entry-date">2025-11-18</span>
+            <div class="entry-tags">
+              <span class="tag">linux</span>
+              <span class="tag">netplan</span>
+              <span class="tag">networking</span>
+            </div>
+          </div>
+          <h2 class="entry-title">netplan apply at 11pm: A Story of Hubris and SSH Timeouts</h2>
+          <div class="entry-body">
+            <p>Short version: never run <code>netplan apply</code> on a remote server without first testing
+            the config with <code>netplan try</code>. This gives you a 120-second window to confirm the change
+            or it auto-reverts. I did not know about <code>netplan try</code> until after the incident.</p>
+            <p>Longer version involves a 45-minute console session, a rescued SSH config, and a personal rule:
+            all network config changes on remote servers happen before 5pm when someone with physical access
+            to the machine is available.</p>
+            <div class="highlight">
+              <code>netplan try</code> — use it. That's the whole lesson.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-block">
+        <div class="sidebar-title">filter by topic</div>
+        <div class="tag-cloud">
+          <span class="tag-pill">all</span>
+          <span class="tag-pill">dns</span>
+          <span class="tag-pill">linux</span>
+          <span class="tag-pill">cloudflare</span>
+          <span class="tag-pill">wireguard</span>
+          <span class="tag-pill">networking</span>
+          <span class="tag-pill">bash</span>
+          <span class="tag-pill">wordpress</span>
+          <span class="tag-pill">ansible</span>
+          <span class="tag-pill">lessons</span>
+          <span class="tag-pill">debugging</span>
+        </div>
+      </div>
+
+      <div class="sidebar-block">
+        <div class="sidebar-title">archive</div>
+        <ul class="archive-list">
+          <li><a href="#">February 2026 <span>2</span></a></li>
+          <li><a href="#">January 2026 <span>2</span></a></li>
+          <li><a href="#">December 2025 <span>1</span></a></li>
+          <li><a href="#">November 2025 <span>1</span></a></li>
+          <li><a href="#">October 2025 <span>3</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-block">
+        <div class="sidebar-title">elsewhere</div>
+        <ul class="archive-list">
+          <li><a href="https://github.com/Loochie_Crypt">github →</a></li>
+          <li><a href="https://instagram.com/astra_dee">instagram →</a></li>
+        </ul>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <p>David · systems &amp; web engineer · built with HTML, CSS, and spite · est. 2025</p>
+    <nav class="footer-nav">
+      <a href="index.html">home</a>
+      <a href="projects.html">projects</a>
+      <a href="blog.html">log</a>
+      <a href="index.html#contact">contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+    // Scroll Animation Script
+    document.addEventListener('DOMContentLoaded', function() {
+      const animatedEls = document.querySelectorAll('.scroll-animate');
+      function animateOnScroll() {
+        animatedEls.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight - 60) {
+            el.classList.add('visible');
+          }
+        });
+      }
+      animateOnScroll();
+      window.addEventListener('scroll', animateOnScroll);
+    });
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    const stored = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initial = stored || (prefersDark ? 'dark' : 'light');
+    html.setAttribute('data-theme', initial);
+    btn.textContent = initial === 'dark' ? 'light' : 'dark';
+    btn.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      btn.textContent = next === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', next);
+    });
+  })();
+</script>
+</body>
+</html>

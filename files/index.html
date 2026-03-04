@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="David — Tech Generalist. I build, wire, deploy, and occasionally understand what I deployed." />
+  <title>David · Tech Generalist</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+        /* ============================================================
+           CUSTOM CURSOR
+           ============================================================ */
+        .custom-cursor, .custom-cursor-outline {
+          position: fixed;
+          pointer-events: none;
+          z-index: 9999;
+          transition: background 0.2s, border 0.2s, transform 0.18s cubic-bezier(.22,1,.36,1);
+          mix-blend-mode: difference;
+        }
+        .custom-cursor {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #fff;
+          border: 2px solid #d4f060;
+          box-shadow: 0 0 0 1px #d4f06044;
+          transform: translate(-50%, -50%);
+        }
+        .custom-cursor-outline {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          border: 2px solid #d4f060;
+          background: rgba(212,240,96,0.08);
+          transform: translate(-50%, -50%) scale(1);
+          transition: transform 0.22s cubic-bezier(.22,1,.36,1), background 0.18s;
+        }
+        .custom-cursor-outline.active {
+          transform: translate(-50%, -50%) scale(1.6);
+          background: rgba(212,240,96,0.18);
+        }
+        body, a, button {
+          cursor: none !important;
+        }
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg:         #0d0d0b;
+      --bg-2:       #121210;
+      --bg-card:    #161614;
+      --bg-card-2:  #1c1c19;
+      --text:       #e8e6de;
+      --muted:      #7a7870;
+      --subtle:     #3a3a35;
+      --border:     #252520;
+      --border-2:   #2e2e28;
+      --accent:     #d4f060;
+      --accent-2:   #a8cc38;
+      --accent-dim: rgba(212,240,96,0.12);
+      --accent-glow:rgba(212,240,96,0.06);
+      --red:        #ff6b5b;
+      --blue:       #6bb5ff;
+      --tag-bg:     #1a1a17;
+      --tag-text:   #9a9890;
+      --mono:       'JetBrains Mono', monospace;
+      --serif:      'DM Serif Display', serif;
+      --sans:       'DM Sans', sans-serif;
+      --r:          4px;
+      --r-lg:       8px;
+      --max:        960px;
+      --max-prose:  680px;
+    }
+    [data-theme="light"] {
+      --bg:         #f5f4ee;
+      --bg-2:       #eeede6;
+      --bg-card:    #ffffff;
+      --bg-card-2:  #f0efe8;
+      --text:       #1a1a16;
+      --muted:      #6a6a62;
+      --subtle:     #c8c7bf;
+      --border:     #dddcd4;
+      --border-2:   #d0cfc7;
+      --accent:     #5a7a00;
+      --accent-2:   #4a6600;
+      --accent-dim: rgba(90,122,0,0.08);
+      --accent-glow:rgba(90,122,0,0.04);
+      --red:        #c0392b;
+      --blue:       #2563eb;
+      --tag-bg:     #eae9e1;
+      --tag-text:   #5a5a52;
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+      transition: background .25s, color .25s;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+    img { display: block; max-width: 100%; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+    /* ============================================================
+       NAV
+       ============================================================ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(20, 20, 20, 0.45);
+      box-shadow: 0 4px 24px 0 rgba(0,0,0,0.12);
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+      transition: background .25s, box-shadow .25s;
+      backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+      -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+      border-radius: 0 0 18px 18px;
+      border-left: 1px solid rgba(255,255,255,0.04);
+      border-right: 1px solid rgba(255,255,255,0.04);
+      border-top: none;
+    }
+    [data-theme="light"] header {
+      background: rgba(245,244,238,0.88);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: var(--max); margin: 0 auto; padding: 0 28px;
+      height: 58px;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-weight: 700; font-size: 13px;
+      color: var(--text); letter-spacing: .02em; display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo .dot { color: var(--accent); font-size: 20px; line-height: 0; }
+    nav { display: flex; align-items: center; gap: 6px; }
+    nav a {
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+      letter-spacing: .06em; text-transform: lowercase; transition: color .15s;
+      padding: 6px 10px; border-radius: var(--r);
+    }
+    nav a:hover { color: var(--text); text-decoration: none; background: var(--accent-dim); }
+    nav a.active { color: var(--accent); }
+    #theme-toggle {
+      background: none; border: 1px solid var(--border-2); border-radius: var(--r);
+      cursor: pointer; padding: 5px 10px; font-family: var(--mono);
+      font-size: 10.5px; color: var(--muted); transition: all .15s; line-height: 1;
+      margin-left: 8px;
+    }
+    #theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ============================================================
+       SECTIONS
+       ============================================================ */
+    section { padding: 72px 0; }
+    section + section { border-top: 1px solid var(--border); }
+    .section-eyebrow {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-eyebrow::after {
+      content: ''; flex: 1; max-width: 40px; height: 1px; background: var(--accent); opacity: .4;
+    }
+    .section-title {
+      font-family: var(--serif); font-size: clamp(28px, 4vw, 40px);
+      font-weight: 400; color: var(--text); line-height: 1.15; margin-bottom: 8px;
+    }
+    .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 40px; max-width: 500px; }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    #hero {
+      padding: 100px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 340px; gap: 60px; align-items: center;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+      letter-spacing: .12em; text-transform: uppercase; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hero-eyebrow .status-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(212,240,96,.4); }
+      50% { opacity: .7; box-shadow: 0 0 0 6px rgba(212,240,96,0); }
+    }
+    .hero-name {
+      font-family: var(--serif); font-size: clamp(52px, 10vw, 80px);
+      font-weight: 400; line-height: .95; letter-spacing: -.01em;
+      color: var(--text); margin-bottom: 4px;
+    }
+    .hero-name em { font-style: italic; color: var(--accent); }
+    .hero-title {
+      font-family: var(--mono); font-size: 12.5px;
+      color: var(--muted); margin-bottom: 24px; letter-spacing: .06em;
+    }
+    .hero-tagline {
+      font-size: 18px; font-weight: 300; color: var(--text);
+      max-width: 460px; line-height: 1.6; margin-bottom: 6px;
+    }
+    .hero-sub { font-size: 13px; color: var(--muted); margin-bottom: 36px; font-style: italic; }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn-primary {
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      background: var(--accent); color: #0d0d0b;
+      border: 1px solid var(--accent); border-radius: var(--r);
+      padding: 10px 20px; letter-spacing: .05em; cursor: pointer;
+      transition: all .15s; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); text-decoration: none; color: #0d0d0b; }
+    .btn-ghost {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      border: 1px solid var(--border-2); border-radius: var(--r);
+      padding: 10px 20px; letter-spacing: .05em; cursor: pointer;
+      transition: all .15s; display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 28px; }
+    .pill {
+      font-family: var(--mono); font-size: 10.5px; background: var(--tag-bg);
+      color: var(--tag-text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 11px; letter-spacing: .04em;
+    }
+
+    /* Photo placeholder */
+    .hero-photo {
+      position: relative;
+    }
+    .photo-frame {
+      width: 100%; aspect-ratio: 3/4; background: var(--bg-card);
+      border: 1px solid var(--border-2); border-radius: var(--r-lg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; position: relative; overflow: hidden;
+    }
+    .photo-frame::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(212,240,96,0.02) 10px,
+        rgba(212,240,96,0.02) 11px
+      );
+    }
+    .photo-frame .ph-icon {
+      font-size: 36px; opacity: .3;
+    }
+    .photo-frame .ph-label {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      letter-spacing: .1em; text-transform: uppercase; text-align: center;
+    }
+    .photo-frame .ph-dims {
+      font-family: var(--mono); font-size: 9px; color: var(--subtle);
+      letter-spacing: .06em;
+    }
+    .photo-badge {
+      position: absolute; bottom: 16px; left: 16px; right: 16px;
+      background: rgba(13,13,11,.85); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-2); border-radius: var(--r);
+      padding: 10px 14px;
+    }
+    .photo-badge .badge-name { font-family: var(--mono); font-size: 12px; color: var(--text); font-weight: 700; }
+    .photo-badge .badge-role { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* ============================================================
+       ABOUT
+       ============================================================ */
+    .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 0;
+    }
+    .stat {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 20px;
+      transition: border-color .15s;
+    }
+    .stat:hover { border-color: var(--accent); }
+    .stat-num {
+      font-family: var(--serif); font-size: 32px; font-weight: 400;
+      color: var(--accent); line-height: 1; display: block; margin-bottom: 6px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .about-text p { color: var(--text); font-size: 15px; max-width: var(--max-prose); line-height: 1.85; font-weight: 300; }
+    .about-text p + p { margin-top: 16px; }
+
+    /* ============================================================
+       STACK
+       ============================================================ */
+    .stack-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;
+    }
+    .stack-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 22px; transition: border-color .15s, transform .15s;
+    }
+    .stack-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .stack-card-title {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stack-card-title span { font-size: 14px; }
+    .stack-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .stack-card li {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stack-card li::before {
+      content: ''; display: inline-block; width: 4px; height: 4px;
+      border-radius: 50%; background: var(--subtle); flex-shrink: 0; transition: background .15s;
+    }
+    .stack-card:hover li::before { background: var(--accent); }
+
+    /* ============================================================
+       FEATURED PROJECTS (homepage)
+       ============================================================ */
+    .featured-projects { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .proj-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); overflow: hidden; transition: border-color .2s, transform .2s;
+      display: flex; flex-direction: column;
+    }
+    .proj-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .proj-img {
+      width: 100%; aspect-ratio: 16/9; background: var(--bg-card-2);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .proj-img .ph-label { font-family: var(--mono); font-size: 9.5px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+    .proj-img .ph-icon { font-size: 28px; opacity: .25; }
+    .proj-img .proj-number {
+      position: absolute; top: 12px; left: 12px;
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 3px; padding: 2px 7px;
+    }
+    .proj-body { padding: 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .proj-name { font-family: var(--mono); font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .proj-desc { font-size: 13px; color: var(--muted); line-height: 1.6; flex: 1; }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-family: var(--mono); font-size: 10.5px; background: var(--tag-bg);
+      color: var(--tag-text); border: 1px solid var(--border); border-radius: 3px; padding: 2px 8px;
+    }
+    .proj-links { display: flex; gap: 8px; margin-top: 4px; }
+    .proj-link {
+      font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+      border: 1px solid var(--border-2); border-radius: var(--r); padding: 4px 10px;
+      transition: all .15s;
+    }
+    .proj-link:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .see-more-wrap { text-align: center; margin-top: 32px; }
+
+    /* ============================================================
+       NOW / USES / SCRAPBOOK — collapsible panels
+       ============================================================ */
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); margin-bottom: 10px; overflow: hidden;
+    }
+    .panel-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; cursor: pointer; user-select: none;
+      transition: background .15s; gap: 12px;
+    }
+    .panel-toggle:hover { background: var(--accent-glow); }
+    .panel-left { display: flex; align-items: center; gap: 14px; }
+    .panel-icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .panel-name { font-family: var(--mono); font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .panel-tagline { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; }
+    .panel-chevron {
+      font-family: var(--mono); font-size: 18px; color: var(--muted);
+      transition: transform .22s; flex-shrink: 0;
+    }
+    .panel.open .panel-chevron { transform: rotate(90deg); }
+    .panel-body { display: none; border-top: 1px solid var(--border); }
+    .panel.open .panel-body { display: block; }
+    .panel-body-inner { padding: 24px; }
+
+    .now-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-bottom: 24px; }
+    .now-item {
+      font-size: 13.5px; color: var(--muted); padding-left: 18px;
+      position: relative; line-height: 1.6; padding-bottom: 8px;
+    }
+    .now-item::before {
+      content: '›'; position: absolute; left: 0; color: var(--accent);
+      font-family: var(--mono); font-weight: 700;
+    }
+    .callout {
+      background: rgba(255,107,91,0.06); border: 1px solid rgba(255,107,91,.2);
+      border-left: 3px solid var(--red); border-radius: var(--r);
+      padding: 14px 18px; font-size: 13.5px; color: var(--text); line-height: 1.6;
+    }
+    .uses-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 36px; }
+    .uses-group-title {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    .uses-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .uses-list li { font-size: 13px; color: var(--muted); padding-left: 16px; position: relative; line-height: 1.5; }
+    .uses-list li::before { content: '·'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+    .uses-note { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); font-style: italic; }
+    .entry { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 18px; }
+    .entry:last-of-type { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+    .entry-date {
+      font-family: var(--mono); font-size: 10.5px; background: var(--tag-bg);
+      border: 1px solid var(--border); border-radius: 3px; padding: 2px 8px;
+      color: var(--muted); display: inline-block; margin-bottom: 10px;
+    }
+    .entry p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+    .scrap-callout {
+      background: var(--accent-dim); border-left: 3px solid var(--accent);
+      border-radius: var(--r); padding: 14px 18px; font-size: 13px;
+      color: var(--text); margin-top: 20px; line-height: 1.6;
+    }
+
+    /* ============================================================
+       CONTACT
+       ============================================================ */
+    #contact { background: var(--bg-2); }
+    .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+    .contact-note { font-size: 14px; color: var(--muted); margin-bottom: 32px; line-height: 1.8; font-weight: 300; max-width: 400px; }
+    .contact-grid { display: flex; flex-direction: column; gap: 10px; }
+    .contact-item {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 16px 20px; transition: border-color .15s;
+      text-decoration: none;
+    }
+    .contact-item:hover { border-color: var(--accent); text-decoration: none; }
+    .contact-icon { font-size: 18px; line-height: 1; flex-shrink: 0; width: 36px; }
+    .contact-label { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .contact-value { font-family: var(--mono); font-size: 12.5px; color: var(--text); font-weight: 500; margin-top: 2px; }
+    .contact-photo .photo-frame { aspect-ratio: 1; border-radius: var(--r-lg); }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: var(--max); margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer p { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+    .footer-nav { display: flex; gap: 16px; }
+    .footer-nav a { font-family: var(--mono); font-size: 10.5px; color: var(--muted); transition: color .15s; }
+    .footer-nav a:hover { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 768px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-photo { display: none; }
+      .about-layout { grid-template-columns: 1fr; }
+      .featured-projects { grid-template-columns: 1fr; }
+      .contact-layout { grid-template-columns: 1fr; }
+      .contact-photo { display: none; }
+      .now-grid, .uses-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      #hero { padding: 60px 0 48px; }
+      section { padding: 52px 0; }
+      nav a:not(:last-of-type):not(.active) { display: none; }
+      .stack-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="custom-cursor"></div>
+  <div class="custom-cursor-outline"></div>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo" style="text-decoration:none;">
+      David<span class="dot">·</span>
+    </a>
+    <nav>
+      <a href="index.html#about" class="active">about</a>
+      <a href="index.html#stack">stack</a>
+      <a href="projects.html">projects</a>
+      <a href="blog.html">log</a>
+      <a href="index.html#contact">contact</a>
+      <button id="theme-toggle" aria-label="Toggle theme">light</button>
+    </nav>
+  </div>
+</header>
+
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <p class="hero-eyebrow">
+          <span class="status-dot"></span>
+          status: online · uptime: debatable
+        </p>
+        <h1 class="hero-name">David<br><em>Tech</em></h1>
+        <p class="hero-title">// Systems &amp; Web Engineer · Tech Generalist</p>
+        <p class="hero-tagline">I build, wire, deploy, and keep systems running.</p>
+        <p class="hero-sub">Occasionally I also understand what I deployed. Progress.</p>
+        <div class="hero-ctas">
+          <a href="projects.html" class="btn-primary">View Projects</a>
+          <a href="index.html#contact" class="btn-ghost">Get in Touch</a>
+        </div>
+        <div class="hero-pills">
+          <span class="pill">infrastructure</span>
+          <span class="pill">linux</span>
+          <span class="pill">networking</span>
+          <span class="pill">cloudflare</span>
+          <span class="pill">web</span>
+          <span class="pill">automation</span>
+          <span class="pill">caffeine-powered</span>
+          <span class="pill">dns whisperer</span>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <div class="photo-frame">
+          <img src="images/profile.webp" alt="Profile Photo" class="ph-icon" style="width:100%;max-width:500px;height:auto;border-radius:8px;">
+          <div class="ph-label">Profile Photo</div>
+                    <div class="photo-badge">
+            <div class="badge-name">David</div>
+            <div class="badge-role">Tech Generalist · Systems Engineer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     ABOUT ME
+     ============================================================ -->
+<section id="about">
+  <div class="container">
+    <p class="section-eyebrow">about me</p>
+    <h2 class="section-title">The Person Behind the Terminal</h2>
+    <p class="section-sub">Tech generalist. Infrastructure nerd. Firm believer that it's always DNS.</p>
+
+    <div class="about-layout">
+      <div class="about-text">
+        <p>
+          Hi, I'm David. I'm a tech generalist — which sounds vague because it is,
+          but in practice means I've touched enough of the stack to be genuinely dangerous in most of it.
+          Frontend, backend, Linux servers, cloud infra, networking — I've spent real time in all of it,
+          usually because something was broken and everyone else had mysteriously become unavailable.
+        </p>
+        <p>
+          My actual superpower is figuring stuff out. I've spent more hours than I'd like to admit staring
+          at <code>journalctl -f</code> at midnight, reading man pages from 2009 that haven't been updated
+          since, and SSH-ing into servers that have absolutely no business still being online. I enjoy it.
+          Mostly. Ask me again after a netplan incident.
+        </p>
+        <p>
+          Hard bias toward static-first, low-overhead solutions — not because I'm lazy (debatable), but
+          because simpler systems fail less, cost less, and don't wake you up at 3am. I care deeply about
+          what happens <em>after</em> deploy. Anyone can get something working once on a Tuesday.
+          Keeping it running through a Saturday is the actual job.
+        </p>
+        <p style="margin-top:16px; font-size:13px; font-style:italic; color:var(--muted);">
+          Currently open to freelance work, infrastructure projects, and messy setups that need untangling.
+        </p>
+      </div>
+      <div class="about-stats">
+        <div class="stat">
+          <span class="stat-num">3am</span>
+          <span class="stat-label">peak debugging hour</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">browser tabs, always</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">0</span>
+          <span class="stat-label">times "it was DNS" was wrong</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">1</span>
+          <span class="stat-label">person who enjoys man pages</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     TECH STACK
+     ============================================================ -->
+<section id="stack">
+  <div class="container">
+    <p class="section-eyebrow">tech stack</p>
+    <h2 class="section-title">What I Actually Use</h2>
+    <p class="section-sub">Tools I trust enough to deploy things with. Battle-tested, occasionally cursed.</p>
+
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="stack-card-title"><span>🐧</span> Linux &amp; OS</div>
+        <ul>
+          <li>Ubuntu Server 22.04 / 24.04</li>
+          <li>AlmaLinux 9</li>
+          <li>Debian (minimal installs)</li>
+          <li>systemd, cron, scripting</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-title"><span>☁️</span> Cloud &amp; Infra</div>
+        <ul>
+          <li>Cloudflare (everything)</li>
+          <li>Vultr / Hetzner / Oracle</li>
+          <li>WireGuard + Nginx</li>
+          <li>Docker, basic Ansible</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-title"><span>🌐</span> Web Dev</div>
+        <ul>
+          <li>HTML / CSS / JavaScript</li>
+          <li>PHP, WordPress</li>
+          <li>Static-first philosophy</li>
+          <li>Cloudflare Pages</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-title"><span>🔒</span> Networking</div>
+        <ul>
+          <li>DNS (deeply, painfully)</li>
+          <li>WireGuard VPN tunnels</li>
+          <li>Nginx reverse proxy</li>
+          <li>Starlink CGNAT survival</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-title"><span>📊</span> Monitoring</div>
+        <ul>
+          <li>Netdata + Prometheus</li>
+          <li>Uptime Kuma</li>
+          <li>Grafana dashboards</li>
+          <li>Fail2ban, UFW</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-title"><span>⌨️</span> Tooling</div>
+        <ul>
+          <li>Neovim (LazyVim) + tmux</li>
+          <li>Alacritty, zsh, fzf</li>
+          <li>Git / GitHub / CI</li>
+          <li>Python, Bash scripting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FEATURED PROJECTS
+     ============================================================ -->
+<section id="projects">
+  <div class="container">
+    <p class="section-eyebrow">projects</p>
+    <h2 class="section-title">Things I've Built &amp; Shipped</h2>
+    <p class="section-sub">A selection of work. Some of it is even running in production right now.</p>
+
+    <div class="featured-projects">
+
+      <div class="proj-card">
+        <div class="proj-img">
+          <img src="images\image1.png" alt="Profile Photo" class="ph-icon" style="width:100%;max-width:500px;height:auto;border-radius:8px;">
+          <div class="ph-label">Project Screenshot · 800×450px</div>
+          <div class="proj-number">01</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">homelab-tunnel-stack</div>
+          <div class="proj-desc">WireGuard + Cloudflare Tunnel setup for CGNAT environments. Self-hosted services accessible globally with zero port-forwarding headaches.</div>
+          <div class="proj-tags">
+            <span class="tag">wireguard</span>
+            <span class="tag">cloudflare</span>
+            <span class="tag">nginx</span>
+            <span class="tag">linux</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+            <a href="#" class="proj-link">docs →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-img">
+          <img src="images/wordpress.png" alt="Profile Photo" class="ph-icon" style="width:100%;max-width:500px;height:auto;border-radius:8px;">
+          <div class="ph-label">Project Screenshot · 800×450px</div>
+          <div class="proj-number">02</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">wp-to-static</div>
+          <div class="proj-desc">CLI tool for migrating WordPress sites to static HTML. Clients save $20–40/month in hosting. No more PHP, no more database. Just files and Cloudflare Pages.</div>
+          <div class="proj-tags">
+            <span class="tag">python</span>
+            <span class="tag">httrack</span>
+            <span class="tag">cloudflare</span>
+            <span class="tag">wordpress</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="see-more-wrap">
+      <a href="projects.html" class="btn-ghost">View All Projects →</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     NOW / USES / SCRAPBOOK
+     ============================================================ -->
+<section id="extras">
+  <div class="container">
+    <p class="section-eyebrow">extras</p>
+    <h2 class="section-title">Now · Uses · Log</h2>
+    <p class="section-sub">What I'm up to, what I'm running on, and notes from the trenches.</p>
+
+    <!-- NOW -->
+    <div class="panel open" id="panel-now">
+      <div class="panel-toggle" onclick="togglePanel('panel-now')">
+        <div class="panel-left">
+          <span class="panel-icon">📍</span>
+          <div>
+            <div class="panel-name">now</div>
+            <div class="panel-tagline">what I'm actually doing — updated when I remember to</div>
+          </div>
+        </div>
+        <span class="panel-chevron">›</span>
+      </div>
+      <div class="panel-body">
+        <div class="panel-body-inner">
+          <div class="now-grid">
+            <div class="now-item">Hardening the homelab. Yes, again. Still finding things.</div>
+            <div class="now-item">Learning Ansible properly. Not just copy-pasting playbooks.</div>
+            <div class="now-item">Migrating more clients off shared hosting to static + CDN.</div>
+            <div class="now-item">Building a small internal monitoring dashboard.</div>
+            <div class="now-item">Exploring Tailscale as an alternative to raw WireGuard.</div>
+            <div class="now-item">Reading <em>The Practice of System and Network Administration</em>.</div>
+          </div>
+          <div class="callout">
+            ⚡ <strong>currently:</strong> debugging why Netdata stopped alerting after a kernel upgrade.
+            The logs say everything is fine. The logs are lying.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USES -->
+    <div class="panel" id="panel-uses">
+      <div class="panel-toggle" onclick="togglePanel('panel-uses')">
+        <div class="panel-left">
+          <span class="panel-icon">🔧</span>
+          <div>
+            <div class="panel-name">uses</div>
+            <div class="panel-tagline">hardware, software, and services I actually rely on — no filler, no affiliate links</div>
+          </div>
+        </div>
+        <span class="panel-chevron">›</span>
+      </div>
+      <div class="panel-body">
+        <div class="panel-body-inner">
+          <div class="uses-grid">
+            <div>
+              <p class="uses-group-title">hardware / metal</p>
+              <ul class="uses-list">
+                <li>Dell Vostro 3500 (i3, 16GB, 1TB NVMe) — daily driver. It works. We've been through things.</li>
+                <li>Oracle free tier VPS (Ampere A1, 4GB RAM) — tunnel endpoint & dev. Free. Slightly suspicious.</li>
+                <li>Starlink + local ISP failover — CGNAT reality. 0/10 would not recommend, currently running it.</li>
+              </ul>
+              <p class="uses-group-title" style="margin-top:20px;">OS / environments</p>
+              <ul class="uses-list">
+                <li>Ubuntu Server 22.04 / 24.04 — headless, remote, trustworthy</li>
+                <li>AlmaLinux 9 — learning, cPanel migrations, slow ongoing therapy</li>
+                <li>Windows — occasional, approached with the energy of someone defusing something</li>
+              </ul>
+            </div>
+            <div>
+              <p class="uses-group-title">cloud &amp; infra</p>
+              <ul class="uses-list">
+                <li>Cloudflare (Pages, Tunnels, Workers, DNS) — the backbone. I am not normal about Cloudflare.</li>
+                <li>Vultr / Hetzner — low-cost VPS that doesn't make me cry at the invoice</li>
+                <li>WireGuard + Nginx — the power couple. Will draw you a diagram.</li>
+                <li>Netdata + Prometheus — so I sleep reasonably well</li>
+              </ul>
+              <p class="uses-group-title" style="margin-top:20px;">editor / terminal</p>
+              <ul class="uses-list">
+                <li>Neovim (LazyVim) + tmux — yes I use vim. I'm not stopping.</li>
+                <li>Alacritty, zsh, fzf, bat — a terminal setup that took far too long to configure</li>
+                <li>Git / GitHub / act — local CI so I break things privately first</li>
+              </ul>
+            </div>
+          </div>
+          <p class="uses-note">
+            I avoid proprietary SaaS when there's a reasonable alternative. I pay for Hetzner VPS
+            and a few domain names. Everything else is free tier, open source, or self-hosted.
+            Yes, this is a personality trait. No, I don't want to discuss it.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCRAPBOOK -->
+    <div class="panel" id="panel-scrapbook">
+      <div class="panel-toggle" onclick="togglePanel('panel-scrapbook')">
+        <div class="panel-left">
+          <span class="panel-icon">📌</span>
+          <div>
+            <div class="panel-name">scrapbook</div>
+            <div class="panel-tagline">notes, fragments, edge cases — deliberately unpolished</div>
+          </div>
+        </div>
+        <span class="panel-chevron">›</span>
+      </div>
+      <div class="panel-body">
+        <div class="panel-body-inner">
+          <div class="entry">
+            <span class="entry-date">2026-02-10</span>
+            <p>Spent 4 hours chasing a Cloudflare 1014 error. Turned out to be CNAME flattening plus
+            a wildcard misconfiguration — a duo that pairs well with mild despair. Now I keep a checklist:
+            proxied vs DNS-only, SSL/TLS mode, always test with <code>dig +trace</code>. 4 hours → 3-line checklist.
+            That's the job, apparently.</p>
+          </div>
+          <div class="entry">
+            <span class="entry-date">2026-01-28</span>
+            <p>Starlink CGNAT broke my WireGuard inbound connections. Fix: VPS with WireGuard + persistent keepalive,
+            then tunnel back home. Also learned about <code>fwmark</code> and routing tables the hard way.
+            Wouldn't recommend the discovery method, but I'm glad I understand it now.</p>
+          </div>
+          <div class="entry">
+            <span class="entry-date">2026-01-12</span>
+            <p>Migrated a WordPress site to static HTML + Cloudflare Pages. Client saved $25/month.
+            The site is now faster, cheaper, and not a single line of PHP is executing anywhere near a database.
+            This is what winning looks like.</p>
+          </div>
+          <div class="scrap-callout">
+            📌 <strong>recurring theme:</strong> 80% of "complicated" infrastructure problems are just DNS,
+            routing, or MTU. The other 20% is also DNS. It is always DNS.
+          </div>
+          <div style="margin-top:20px; text-align:center;">
+            <a href="blog.html" class="btn-ghost">Read all entries →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-layout">
+      <div>
+        <p class="section-eyebrow">contact</p>
+        <h2 class="section-title">Let's Work Together</h2>
+        <p class="contact-note">
+          Open to freelance, infrastructure work, messy setups, and internal tooling.<br>
+          Response time: faster than your DNS TTL. Usually. Depends on whether there's an incident. If you email during an outage, expect replies powered by caffeine, panic, and questionable life choices.
+        </p>
+        <div class="contact-grid">
+          <a href="mailto:hello@example.com" class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <div class="contact-label">email</div>
+              <div class="contact-value">davidmuthama.t@gmail.com</div>
+            </div>
+          </a>
+          <a href="https://github.com/Loochie_Crypt" target="_blank" rel="noopener" class="contact-item">
+            <div class="contact-icon">🐙</div>
+            <div>
+              <div class="contact-label">github</div>
+              <div class="contact-value">github.com/Loochie_Crypt</div>
+            </div>
+          </a>
+          <a href="https://instagram.com/astra_dee" target="_blank" rel="noopener" class="contact-item">
+            <div class="contact-icon">📷</div>
+            <div>
+              <div class="contact-label">instagram</div>
+              <div class="contact-value">@astra_dee</div>
+            </div>
+          </a>
+          <a href="https://wa.me/254748928746" target="_blank" rel="noopener" class="contact-item">
+            <div class="contact-icon">💬</div>
+            <div>
+              <div class="contact-label">whatsapp</div>
+              <div class="contact-value">+254 748928746</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="contact-photo">
+        <div class="photo-frame" style="aspect-ratio:1; border-radius: var(--r-lg);">
+          <img src="images/profile.webp" alt="Contact Photo" class="ph-icon" style="width:100%;max-width:500px;height:auto;border-radius:8px;">
+           <div class="ph-dims">500×500px · square</div>
+        </div>
+        <div style="margin-top:18px; text-align:center;">
+          <a href="tel:+2254114233975" class="btn-primary" style="display:inline-block; padding:12px 28px; font-size:16px; margin-top:8px;">Call Me</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <p>David · systems &amp; web engineer · built with HTML, CSS, and spite · est. 2025</p>
+    <nav class="footer-nav">
+      <a href="index.html">home</a>
+      <a href="projects.html">projects</a>
+      <a href="blog.html">log</a>
+      <a href="index.html#contact">contact</a>
+    </nav>
+  </div>
+</footer>
+
+
+<script>
+    // Custom Cursor Script
+    (function() {
+      const cursor = document.querySelector('.custom-cursor');
+      const outline = document.querySelector('.custom-cursor-outline');
+      let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+      let outlineX = mouseX, outlineY = mouseY;
+      document.addEventListener('mousemove', e => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursor.style.left = mouseX + 'px';
+        cursor.style.top = mouseY + 'px';
+      });
+      function animate() {
+        outlineX += (mouseX - outlineX) * 0.18;
+        outlineY += (mouseY - outlineY) * 0.18;
+        outline.style.left = outlineX + 'px';
+        outline.style.top = outlineY + 'px';
+        requestAnimationFrame(animate);
+      }
+      animate();
+      function setActive(active) {
+        if (active) outline.classList.add('active');
+        else outline.classList.remove('active');
+      }
+      document.querySelectorAll('a, button').forEach(el => {
+        el.addEventListener('mouseenter', () => setActive(true));
+        el.addEventListener('mouseleave', () => setActive(false));
+      });
+    })();
+  /* Theme toggle */
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    const stored = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initial = stored || (prefersDark ? 'dark' : 'light');
+    html.setAttribute('data-theme', initial);
+    btn.textContent = initial === 'dark' ? 'light' : 'dark';
+    btn.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      btn.textContent = next === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', next);
+    });
+  })();
+
+  /* Collapsible panels */
+  function togglePanel(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  /* Auto-open panel from hash */
+  (function () {
+    const hash = window.location.hash.slice(1);
+    if (hash) {
+      const el = document.getElementById('panel-' + hash);
+      if (el) el.classList.add('open');
+    }
+  })();
+</script>
+</body>
+</html>

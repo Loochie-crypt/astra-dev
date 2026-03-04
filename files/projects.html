@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="David — Projects. Things I've built, wired, and deployed." />
+  <title>Projects · David</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:         #0d0d0b;
+      --bg-2:       #121210;
+      --bg-card:    #161614;
+      --bg-card-2:  #1c1c19;
+      --text:       #e8e6de;
+      --muted:      #7a7870;
+      --subtle:     #3a3a35;
+      --border:     #252520;
+      --border-2:   #2e2e28;
+      --accent:     #d4f060;
+      --accent-2:   #a8cc38;
+      --accent-dim: rgba(212,240,96,0.12);
+      --accent-glow:rgba(212,240,96,0.06);
+      --tag-bg:     #1a1a17;
+      --tag-text:   #9a9890;
+      --mono:       'JetBrains Mono', monospace;
+      --serif:      'DM Serif Display', serif;
+      --sans:       'DM Sans', sans-serif;
+      --r:          4px;
+      --r-lg:       8px;
+      --max:        960px;
+    }
+    [data-theme="light"] {
+      --bg:         #f5f4ee;
+      --bg-2:       #eeede6;
+      --bg-card:    #ffffff;
+      --bg-card-2:  #f0efe8;
+      --text:       #1a1a16;
+      --muted:      #6a6a62;
+      --subtle:     #c8c7bf;
+      --border:     #dddcd4;
+      --border-2:   #d0cfc7;
+      --accent:     #5a7a00;
+      --accent-2:   #4a6600;
+      --accent-dim: rgba(90,122,0,0.08);
+      --accent-glow:rgba(90,122,0,0.04);
+      --tag-bg:     #eae9e1;
+      --tag-text:   #5a5a52;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+      transition: background .25s, color .25s;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+    /* NAV */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,13,11,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background .25s;
+    }
+    [data-theme="light"] header { background: rgba(245,244,238,0.88); }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: var(--max); margin: 0 auto; padding: 0 28px;
+      height: 58px;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-weight: 700; font-size: 13px;
+      color: var(--text); display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo .dot { color: var(--accent); font-size: 20px; line-height: 0; }
+    nav { display: flex; align-items: center; gap: 6px; }
+    nav a {
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+      letter-spacing: .06em; text-transform: lowercase; transition: color .15s;
+      padding: 6px 10px; border-radius: var(--r);
+    }
+    nav a:hover { color: var(--text); text-decoration: none; background: var(--accent-dim); }
+    nav a.active { color: var(--accent); }
+    #theme-toggle {
+      background: none; border: 1px solid var(--border-2); border-radius: var(--r);
+      cursor: pointer; padding: 5px 10px; font-family: var(--mono);
+      font-size: 10.5px; color: var(--muted); transition: all .15s; line-height: 1;
+      margin-left: 8px;
+    }
+    #theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* PAGE HERO */
+    .page-hero {
+      padding: 80px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-eyebrow {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .page-eyebrow::after { content: ''; width: 32px; height: 1px; background: var(--accent); opacity: .4; }
+    .page-title {
+      font-family: var(--serif); font-size: clamp(36px, 6vw, 60px);
+      font-weight: 400; color: var(--text); line-height: 1.1; margin-bottom: 16px;
+    }
+    .page-title em { font-style: italic; color: var(--accent); }
+    .page-desc { font-size: 16px; color: var(--muted); max-width: 520px; font-weight: 300; line-height: 1.7; }
+
+    /* FILTERS */
+    .filters {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      padding: 28px 0; border-bottom: 1px solid var(--border);
+    }
+    .filter-btn {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 14px; cursor: pointer; transition: all .15s; letter-spacing: .05em;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+    }
+
+    /* PROJECTS GRID */
+    .projects-section { padding: 48px 0; }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .proj-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); overflow: hidden;
+      transition: border-color .2s, transform .2s;
+      display: flex; flex-direction: column;
+    }
+    .proj-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .proj-img {
+      width: 100%; aspect-ratio: 16/9; background: var(--bg-card-2);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .proj-img .ph-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+    .proj-img .ph-icon { font-size: 24px; opacity: .2; }
+    .proj-status {
+      position: absolute; top: 10px; right: 10px;
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em;
+      padding: 2px 8px; border-radius: 999px; border: 1px solid;
+    }
+    .proj-status.live { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+    .proj-status.wip { color: #fbbf24; border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.06); }
+    .proj-status.archived { color: var(--muted); border-color: var(--border); }
+    .proj-number {
+      position: absolute; top: 10px; left: 10px;
+      font-family: var(--mono); font-size: 9px; color: var(--muted);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 3px; padding: 2px 7px;
+    }
+    .proj-body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .proj-name { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--text); }
+    .proj-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; flex: 1; }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-family: var(--mono); font-size: 10px; background: var(--tag-bg);
+      color: var(--tag-text); border: 1px solid var(--border); border-radius: 3px; padding: 2px 7px;
+    }
+    .proj-links { display: flex; gap: 7px; margin-top: 4px; }
+    .proj-link {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      border: 1px solid var(--border-2); border-radius: var(--r); padding: 4px 10px;
+      transition: all .15s;
+    }
+    .proj-link:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    /* FEATURED / WIDE CARD */
+    .proj-card.featured { grid-column: span 2; }
+    .proj-card.featured .proj-img { aspect-ratio: 21/9; }
+    .proj-card.featured .proj-name { font-size: 15px; }
+    .proj-card.featured .proj-desc { font-size: 13.5px; }
+
+    /* SECTION DIVIDER */
+    .proj-section-label {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--muted); margin: 40px 0 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .proj-section-label::before { content: '//'; color: var(--accent); }
+    .proj-section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* CTA BANNER */
+    .cta-banner {
+      background: var(--bg-card); border: 1px solid var(--border-2);
+      border-radius: var(--r-lg); padding: 40px; margin: 48px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      flex-wrap: wrap;
+    }
+    .cta-banner-text h3 { font-family: var(--serif); font-size: 24px; color: var(--text); margin-bottom: 6px; }
+    .cta-banner-text p { font-size: 13.5px; color: var(--muted); max-width: 400px; }
+    .btn-primary {
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      background: var(--accent); color: #0d0d0b;
+      border: 1px solid var(--accent); border-radius: var(--r);
+      padding: 10px 20px; letter-spacing: .05em; cursor: pointer;
+      transition: all .15s; display: inline-block; white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); text-decoration: none; color: #0d0d0b; }
+
+    /* FOOTER */
+    footer { padding: 28px 0; border-top: 1px solid var(--border); }
+    .footer-inner {
+      max-width: var(--max); margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer p { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+    .footer-nav { display: flex; gap: 16px; }
+    .footer-nav a { font-family: var(--mono); font-size: 10.5px; color: var(--muted); transition: color .15s; }
+    .footer-nav a:hover { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .projects-grid { grid-template-columns: 1fr 1fr; }
+      .proj-card.featured { grid-column: span 2; }
+    }
+    @media (max-width: 520px) {
+      .projects-grid { grid-template-columns: 1fr; }
+      .proj-card.featured { grid-column: span 1; }
+      .proj-card.featured .proj-img { aspect-ratio: 16/9; }
+      nav a:not(.active):not(:last-of-type) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo" style="text-decoration:none;">
+      David<span class="dot">·</span>
+    </a>
+    <nav>
+      <a href="index.html#about">about</a>
+      <a href="index.html#stack">stack</a>
+      <a href="projects.html" class="active">projects</a>
+      <a href="blog.html">log</a>
+      <a href="index.html#contact">contact</a>
+      <button id="theme-toggle" aria-label="Toggle theme">light</button>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="container">
+    <p class="page-eyebrow">projects</p>
+    <h1 class="page-title">Things I've Built<br><em>&amp; Deployed</em></h1>
+    <p class="page-desc">A full catalogue of infrastructure, web, and automation work. Some of it is running in production. All of it taught me something.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterProjects('all')">all</button>
+    <button class="filter-btn" onclick="filterProjects('infra')">infra</button>
+    <button class="filter-btn" onclick="filterProjects('web')">web</button>
+    <button class="filter-btn" onclick="filterProjects('automation')">automation</button>
+    <button class="filter-btn" onclick="filterProjects('tools')">tools</button>
+  </div>
+</div>
+
+<div class="projects-section">
+  <div class="container">
+
+    <p class="proj-section-label">featured work</p>
+
+    <div class="projects-grid">
+
+      <div class="proj-card featured" data-cat="infra">
+        <div class="proj-img">
+          <img src="images/wordpress.png" alt="Profile Photo" class="ph-icon" style="width:100%;max-width:600px;border-radius:8px;">
+          <div class="ph-label">Featured Project Screenshot · 1200×514px</div>
+          <div class="proj-number">01</div>
+          <div class="proj-status live">live</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">homelab-tunnel-stack</div>
+          <div class="proj-desc">WireGuard + Cloudflare Tunnel setup for CGNAT environments. Self-hosted services accessible globally with zero port-forwarding. Handles real traffic. Survives Starlink latency spikes. Has woken me up at 3am exactly twice — both times it was DNS.</div>
+          <div class="proj-tags">
+            <span class="tag">wireguard</span>
+            <span class="tag">cloudflare</span>
+            <span class="tag">nginx</span>
+            <span class="tag">linux</span>
+            <span class="tag">networking</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+            <a href="#" class="proj-link">writeup →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card" data-cat="web">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">02</div>
+          <div class="proj-status live">live</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">wp-to-static</div>
+          <div class="proj-desc">CLI migration tool for moving WordPress sites to static HTML + Cloudflare Pages. Clients save $20–40/month. No PHP. No database. No 3am calls.</div>
+          <div class="proj-tags">
+            <span class="tag">python</span>
+            <span class="tag">cloudflare</span>
+            <span class="tag">wordpress</span>
+            <span class="tag">web</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="proj-section-label">infrastructure &amp; networking</p>
+
+    <div class="projects-grid">
+
+      <div class="proj-card" data-cat="infra">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">03</div>
+          <div class="proj-status live">live</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">vps-bootstrap</div>
+          <div class="proj-desc">Ansible playbook for idempotent VPS setup. SSH hardening, UFW, Fail2ban, Nginx, and basic monitoring baked in from the first run.</div>
+          <div class="proj-tags">
+            <span class="tag">ansible</span>
+            <span class="tag">linux</span>
+            <span class="tag">security</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card" data-cat="infra">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">04</div>
+          <div class="proj-status wip">wip</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">netwatch</div>
+          <div class="proj-desc">Lightweight status dashboard for homelab services. Pulls from Netdata + Uptime Kuma, displays on a single read-only page with no authentication required.</div>
+          <div class="proj-tags">
+            <span class="tag">html</span>
+            <span class="tag">netdata</span>
+            <span class="tag">nginx</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card" data-cat="infra">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">05</div>
+          <div class="proj-status live">live</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">backup-runner</div>
+          <div class="proj-desc">10-line bash script with rsync that replaced 200 lines of over-engineered Python. Runs via cron. Sends a Telegram ping on failure. Works every time.</div>
+          <div class="proj-tags">
+            <span class="tag">bash</span>
+            <span class="tag">rsync</span>
+            <span class="tag">cron</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="proj-section-label">web &amp; client work</p>
+
+    <div class="projects-grid">
+
+      <div class="proj-card" data-cat="web">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">06</div>
+          <div class="proj-status live">live</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">static-portfolio-kit</div>
+          <div class="proj-desc">Reusable static HTML portfolio template. Zero dependencies, dark mode, responsive. This site runs on a version of it.</div>
+          <div class="proj-tags">
+            <span class="tag">html</span>
+            <span class="tag">css</span>
+            <span class="tag">js</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+            <a href="#" class="proj-link">demo →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card" data-cat="web">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">07</div>
+          <div class="proj-status archived">archived</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">local-biz-wp-theme</div>
+          <div class="proj-desc">WordPress theme built for a local business. Custom post types, ACF integration, WooCommerce-compatible. Now migrated to static.</div>
+          <div class="proj-tags">
+            <span class="tag">php</span>
+            <span class="tag">wordpress</span>
+            <span class="tag">css</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card" data-cat="automation">
+        <div class="proj-img">
+          <div class="ph-icon">🖼</div>
+          <div class="ph-label">Screenshot · 800×450px</div>
+          <div class="proj-number">08</div>
+          <div class="proj-status wip">wip</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">cf-deploy-hook</div>
+          <div class="proj-desc">GitHub Action that triggers Cloudflare Pages deployments from a push to a specific branch. Dead simple, no extra services needed.</div>
+          <div class="proj-tags">
+            <span class="tag">github actions</span>
+            <span class="tag">cloudflare</span>
+            <span class="tag">bash</span>
+          </div>
+          <div class="proj-links">
+            <a href="#" class="proj-link">github →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="cta-banner">
+      <div class="cta-banner-text">
+        <h3>Want to work together?</h3>
+        <p>I'm open to infrastructure, web, and automation work. Drop me a line and we'll figure out if I'm the right fit.</p>
+      </div>
+      <a href="index.html#contact" class="btn-primary">Get in Touch →</a>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <p>David · systems &amp; web engineer · built with HTML, CSS, and spite · est. 2025</p>
+    <nav class="footer-nav">
+      <a href="index.html">home</a>
+      <a href="projects.html">projects</a>
+      <a href="blog.html">log</a>
+      <a href="index.html#contact">contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    const stored = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initial = stored || (prefersDark ? 'dark' : 'light');
+    html.setAttribute('data-theme', initial);
+    btn.textContent = initial === 'dark' ? 'light' : 'dark';
+    btn.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      btn.textContent = next === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', next);
+    });
+  })();
+
+  function filterProjects(cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.proj-card').forEach(card => {
+      if (cat === 'all' || card.dataset.cat === cat) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>
